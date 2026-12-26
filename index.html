@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>عملیات فرار از آقای کشاورز</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#14251d;font-family:'Vazirmatn',Tahoma,sans-serif}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none}
+.screen{position:fixed;inset:0;z-index:10;overflow-y:auto;display:flex;padding:12px}
+.off{display:none!important}
+.disp{font-family:'Lalezar','Vazirmatn',Tahoma,sans-serif;font-weight:400}
+#menu{background:rgba(10,20,15,.55)}
+.wrap{margin:auto;width:100%;max-width:860px}
+.board{background:radial-gradient(ellipse at 30% 20%,#2f6b50,#1d4433 70%);border:10px solid #9a6a3a;border-radius:14px;box-shadow:0 14px 40px #0008,inset 0 0 40px #0007;color:#f4f4ea;padding:14px 16px;position:relative;overflow:hidden;text-align:center}
+.board:after{content:"";position:absolute;bottom:0;left:30px;width:60px;height:7px;background:#fff;border-radius:3px;box-shadow:80px 0 0 #ffd84d,160px 0 0 #ff8a8a}
+.board h1{font-size:clamp(28px,6.4vw,56px);line-height:1.35;color:#fff;text-shadow:2px 2px 0 #0006,0 0 6px #fff5;position:relative}
+.board h2{font-size:clamp(15px,3vw,21px);color:#ffe066;position:relative}
+.doodle{position:absolute;opacity:.28;font-size:17px;direction:ltr;pointer-events:none;white-space:nowrap}
+#art{width:100%;max-width:520px;height:auto;display:block;margin:4px auto 0;position:relative}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.paper{background:#fffdf2 repeating-linear-gradient(transparent 0 27px,#b9d4ee 27px 28px);border-radius:10px;padding:12px 14px;box-shadow:0 8px 20px #0006;border-right:4px solid #e5484d;color:#22304a}
+.paper h3{font-size:22px;color:#b3242b}
+.row{display:flex;gap:10px;align-items:center;margin-top:6px}
+.face{width:84px;height:100px;flex:none;background:#fff;border:3px dashed #22304a;border-radius:12px}
+input[type=text]{width:100%;border:2px solid #22304a;border-radius:8px;padding:6px 10px;font:600 15px 'Vazirmatn',Tahoma;background:#fff;color:#111}
+.btn{font-family:'Lalezar','Vazirmatn',Tahoma;font-size:18px;cursor:pointer;border:3px solid #1b1b1b;border-radius:12px;padding:5px 14px;background:#fff;color:#1b1b1b;box-shadow:0 4px 0 #1b1b1b;transition:transform .08s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1b1b1b}
+.btn.small{font-size:15px;padding:3px 10px}
+.btn.yellow{background:#ffd43b}.btn.red{background:#ff5d5d;color:#fff}.btn.blue{background:#74c0fc}.btn.green{background:#8ce99a}
+.btn.big{font-size:clamp(24px,5vw,32px);padding:8px 30px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 6px}
+.modal{z-index:20;background:#000a}
+.modal .paper{margin:auto;width:100%;max-width:520px;line-height:28px}
+.modal ul{list-style:none}
+input[type=range]{width:100%;direction:ltr}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;color:#fff}
+.top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 10px 0}
+.chip{background:#1d4433e8;border:3px solid #9a6a3a;border-radius:12px;padding:1px 12px;font-size:clamp(14px,3vw,20px);white-space:nowrap}
+.barbox{flex:1;max-width:380px;background:#1d4433e8;border:3px solid #9a6a3a;border-radius:12px;padding:3px 10px 7px;text-align:center;font-size:13px}
+.bar{height:12px;background:#0006;border-radius:8px;overflow:hidden;margin-top:2px}
+#fill{height:100%;width:70%;border-radius:8px;transition:width .15s,background .3s}
+.hbtn{pointer-events:auto;font-size:18px;padding:2px 9px}
+#status{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.touch{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));pointer-events:auto;width:82px;height:82px;border-radius:50%;font-size:20px;touch-action:none;user-select:none;opacity:.88}
+#bJump{right:16px}#bSlide{left:16px}
+#report .paper{max-width:480px;position:relative;animation:drop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{transform:translateY(-80vh) rotate(-12deg)}to{transform:none}}
+table{width:100%;border-collapse:collapse;background:#fff}
+td{border:2px solid #22304a;padding:2px 10px;font-size:14px}
+td:first-child{font-weight:800;background:#e7f0ff;width:42%}
+.stamp{display:inline-block;border:4px double #d6232b;color:#d6232b;border-radius:12px;padding:2px 14px;transform:rotate(-7deg);font-size:24px;background:#fff8;animation:stamp .35s .6s both}
+@keyframes stamp{from{transform:scale(3) rotate(10deg);opacity:0}to{transform:scale(1) rotate(-7deg);opacity:1}}
+#skip{position:fixed;bottom:14px;left:14px;z-index:8}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="بازی فرار از آقای کشاورز"></canvas>
+
+<div id="hud" class="off">
+  <div class="top">
+    <div class="flex flex-col gap-1">
+      <div class="chip disp">🏃 <span id="sM">۰</span> متر</div>
+      <div class="chip disp">📄 مرشد: <span id="sP">۰</span></div>
+    </div>
+    <div class="barbox"><span id="barTxt">فاصله از آقای کشاورز</span><div class="bar"><div id="fill"></div></div></div>
+    <div class="flex gap-1">
+      <button class="btn hbtn" id="bPause" aria-label="توقف">⏸</button>
+      <button class="btn hbtn" id="bMute" aria-label="صدا">🔊</button>
+    </div>
+  </div>
+  <div id="status"></div>
+  <button class="btn blue touch" id="bSlide">⬇️<br>سُر</button>
+  <button class="btn yellow touch" id="bJump">⬆️<br>بپر</button>
+</div>
+
+<button id="skip" class="btn small off">رد کردن ⏭</button>
+
+<div id="menu" class="screen">
+  <div class="wrap">
+    <div class="board">
+      <span class="doodle" style="top:8px;left:12px">a² + b² = c²</span>
+      <span class="doodle" style="top:12px;right:14px">x = ?!</span>
+      <span class="doodle" style="bottom:22px;left:18px">√64 = 8</span>
+      <span class="doodle" style="bottom:20px;right:18px">(−2)³ = −8</span>
+      <h1 class="disp">عملیات فرار از آقای کشاورز</h1>
+      <h2 class="disp">ساخته شده توسط علی حاجیان | کلاس هشتم ۱</h2>
+      <canvas id="art" width="1040" height="300"></canvas>
+    </div>
+    <div class="cards">
+      <div class="paper">
+        <h3 class="disp">🎒 دانش‌آموز فراری</h3>
+        <div class="row">
+          <canvas class="face" id="pvS" width="168" height="200"></canvas>
+          <div class="flex-1" style="flex:1">
+            <label for="name" style="font-weight:800;font-size:13px">نام دانش‌آموز</label>
+            <input type="text" id="name" maxlength="22" value="علی حاجیان">
+            <div class="row" style="flex-wrap:wrap;gap:6px">
+              <label class="btn small blue">📷 آپلود عکس چهره دانش‌آموز<input type="file" accept="image/*" id="fS" class="off"></label>
+              <button class="btn small" id="dS">انتخاب چهره پیش‌فرض</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="paper">
+        <h3 class="disp">📏 معلم تعقیب‌کننده</h3>
+        <div class="row">
+          <canvas class="face" id="pvT" width="168" height="200"></canvas>
+          <div style="flex:1">
+            <div style="font-weight:800">آقای کشاورز (معلم ریاضی)</div>
+            <div style="font-size:12px">قد: بلند | اعصاب: ندارد</div>
+            <div class="row" style="flex-wrap:wrap;gap:6px">
+              <label class="btn small red">📷 آپلود عکس چهره آقای کشاورز<input type="file" accept="image/*" id="fT" class="off"></label>
+              <button class="btn small" id="dT">چهره پیش‌فرض</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn big red" id="bStart">🚀 شروع عملیات فرار</button>
+      <button class="btn yellow" id="bHow">📖 راهنمای بازی</button>
+      <button class="btn blue" id="bSound">🎵 تنظیمات صدا</button>
+    </div>
+    <div style="color:#fff;text-align:center;font-size:13px;text-shadow:0 1px 3px #000">🏆 بهترین رکورد: <span id="best">۰</span> متر</div>
+  </div>
+</div>
+
+<div id="how" class="screen modal off">
+  <div class="paper">
+    <h3 class="disp">📖 راهنمای بازی</h3>
+    <ul>
+      <li>⬆️ <b>پرش:</b> Space، فلش بالا، لمس نیمه‌ی بالای صفحه</li>
+      <li>⬇️ <b>سُر خوردن:</b> فلش پایین، لمس نیمه‌ی پایین (نگه‌دار تا ادامه بده)</li>
+      <li>⏸ <b>توقف:</b> کلید P یا Esc</li>
+      <li>🪑 <b>بپر از روی:</b> میز و نیمکت، سطل و کف خیس، کوه کیف و کارنامه، خط‌کش پرتابی</li>
+      <li>✏️ <b>سُر بخور زیرِ:</b> گچ پرتابی، ضربدر قرمز، گونیا</li>
+      <li>🧃 <b>کیک و ساندیس:</b> توربو و ضدضربه با دنباله‌ی رنگین‌کمانی</li>
+      <li>📘 <b>دفتر بچه‌زرنگ:</b> سپر در برابر یک برخورد</li>
+      <li>🔔 <b>زنگ تفریح:</b> آقای کشاورز ۴ ثانیه خشکش می‌زند</li>
+      <li>📄 <b>صفحات مرشد:</b> جمعشان کن، امتیاز تکلیف!</li>
+      <li>⚠️ هر برخورد معلم را نزدیک‌تر می‌کند. اگر برسد... کارنامه!</li>
+    </ul>
+    <div class="actions"><button class="btn green" data-close>فهمیدم آقا!</button></div>
+  </div>
+</div>
+
+<div id="sound" class="screen modal off">
+  <div class="paper">
+    <h3 class="disp">🎵 تنظیمات صدا</h3>
+    <label>موسیقی<input type="range" id="vM" min="0" max="100" value="60"></label>
+    <label>جلوه‌های صوتی<input type="range" id="vS" min="0" max="100" value="80"></label>
+    <div class="actions">
+      <button class="btn yellow" id="test">🔔 تست زنگ</button>
+      <button class="btn green" data-close>ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen modal off">
+  <div class="paper" style="text-align:center">
+    <h3 class="disp">⏸ زنگ استراحت!</h3>
+    <p>آقای کشاورز منتظرته...</p>
+    <div class="actions"><button class="btn green" id="bResume">ادامه فرار</button><button class="btn" id="bQuit">منوی اصلی</button></div>
+  </div>
+</div>
+
+<div id="report" class="screen modal off">
+  <div class="paper">
+    <h3 class="disp" style="text-align:center;font-size:25px">📋 کارنامه انضباطی و تحصیلی</h3>
+    <div style="text-align:center;font-size:12px">آموزش و پرورش — دبیرستان فرار و گریز</div>
+    <table>
+      <tr><td>نام دانش‌آموز</td><td id="rName"></td></tr>
+      <tr><td>کلاس</td><td>هشتم ۱</td></tr>
+      <tr><td>دبیر</td><td>آقای کشاورز (ریاضی)</td></tr>
+      <tr><td>سابقه فرار</td><td id="rM"></td></tr>
+      <tr><td>تکالیف جمع‌شده</td><td id="rP"></td></tr>
+      <tr><td>نمره نهایی تکلیف</td><td id="rS"></td></tr>
+    </table>
+    <div style="text-align:center;margin:12px 0 6px"><span class="stamp disp">نمره انضباط: ۰.۲۵</span></div>
+    <p class="disp" style="text-align:center;color:#b3242b;font-size:19px">احضار ولی به دفتر فردا ساعت ۸!</p>
+    <p style="text-align:center;font-weight:800">نظر دبیر: «گند زدی که! مرشد رو هنوز ننوشتی!»</p>
+    <p id="rNew" style="text-align:center;color:#2b8a3e;font-weight:800"></p>
+    <div class="actions">
+      <button class="btn green" id="bAgain">🔁 تلاش مجدد</button>
+      <button class="btn yellow" id="bEdit">✏️ تغییر چهره و نام</button>
+      <button class="btn blue" id="bShare">📤 اشتراک‌گذاری رکورد</button>
+    </div>
+    <p id="shareMsg" style="text-align:center;font-size:13px"></p>
+    <textarea id="shareBox" class="off" readonly rows="3" style="width:100%;border:2px solid #22304a;background:#fff;font-size:13px"></textarea>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+const T_LINES = ['الان می‌فرستم خط‌کش رو بیاری!', 'مرشد رو ننوشتی؟! گند زدی که!', 'عجب... چرا ننوشتی؟!', 'به اولیا زنگ می‌زنم!', 'نمره انضباطت صفره!'];
+const S_LINES = ['آقا به خدا دیشب برق رفت!', 'آقا تو کیف داداشم جا مونده!', 'آقا نصفشو حل کردم!', 'آقا فردا میارم!'];
+
+/* ================= AUDIO (Web Audio API) ================= */
+const Sound = {
+  ac: null, music: null, sfx: null, noiseBuf: null, timer: null, step: 0, next: 0,
+  danger: false, turbo: false, playing: false, muted: false,
+  vm: +(store.get('k_vm') ?? 60), vs: +(store.get('k_vs') ?? 80),
+  init() {
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = this.ac = new AC();
+      this.music = ac.createGain(); this.sfx = ac.createGain();
+      this.music.connect(ac.destination); this.sfx.connect(ac.destination);
+      this.noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = this.noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      this.apply();
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+  },
+  apply() {
+    if (!this.ac) return;
+    this.music.gain.value = this.muted ? 0 : this.vm / 100 * .5;
+    this.sfx.gain.value = this.muted ? 0 : this.vs / 100 * .8;
+  },
+  tone(f, dur, type = 'square', vol = .2, when = 0, slide = 0, out) {
+    if (!this.ac) return;
+    const t = when || this.ac.currentTime;
+    const o = this.ac.createOscillator(), g = this.ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(out || this.sfx); o.start(t); o.stop(t + dur + .02);
+  },
+  noise(dur, vol, freq, when = 0, out, type = 'bandpass') {
+    if (!this.ac) return;
+    const t = when || this.ac.currentTime;
+    const s = this.ac.createBufferSource(), f = this.ac.createBiquadFilter(), g = this.ac.createGain();
+    s.buffer = this.noiseBuf; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(out || this.sfx); s.start(t); s.stop(t + dur + .02);
+  },
+  at(d) { return this.ac ? this.ac.currentTime + d : 0; },
+  jump() { this.tone(260, .2, 'square', .18, 0, 760); },
+  slide() { this.noise(.35, .5, 1200); this.tone(400, .25, 'sawtooth', .06, 0, 120); },
+  page() { this.tone(988, .07, 'square', .12); this.tone(1319, .12, 'square', .12, this.at(.07)); },
+  power() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, .18, 'triangle', .3, this.at(i * .07))); },
+  crash() { this.noise(.4, .9, 500, 0, null, 'lowpass'); this.tone(180, .35, 'sawtooth', .3, 0, 40); },
+  shield() { this.tone(1200, .3, 'triangle', .35, 0, 300); this.noise(.2, .4, 3000); },
+  bell() { for (let i = 0; i < 16; i++) { const t = this.at(i * .075); this.tone(1568, .18, 'triangle', .22, t); this.tone(2217, .12, 'sine', .14, t); } },
+  alarm() { this.tone(880, .12, 'sawtooth', .14); this.tone(660, .16, 'sawtooth', .14, this.at(.14)); },
+  throwS() { this.noise(.25, .5, 2500); this.tone(700, .2, 'sine', .15, 0, 250); },
+  talk(teacher) { for (let i = 0; i < 5; i++) this.tone(teacher ? rnd(110, 180) : rnd(380, 560), .06, 'square', .07, this.at(i * .07)); },
+  stamp() { this.noise(.15, .9, 300, 0, null, 'lowpass'); },
+  lose() { [392, 370, 349, 262].forEach((f, i) => this.tone(f, i === 3 ? .8 : .28, 'sawtooth', .16, this.at(i * .28), i === 3 ? 180 : 0)); },
+  startMusic() {
+    this.stopMusic(); if (!this.ac) return;
+    this.playing = true; this.step = 0; this.next = this.ac.currentTime + .05;
+    this.timer = setInterval(() => this.schedule(), 30);
+  },
+  stopMusic() { this.playing = false; clearInterval(this.timer); },
+  schedule() {
+    if (!this.playing || this.ac.state !== 'running') return;
+    // چهارگاه-طور: E F G# A B C D#
+    const mel = [659,0,698,831,880,0,831,698, 659,659,0,831,988,880,831,0, 880,0,988,1047,988,880,831,880, 1245,1047,988,880,831,698,659,0];
+    const bass = [165,165,220,165, 175,175,220,247];
+    if (this.next < this.ac.currentTime - .2) this.next = this.ac.currentTime;
+    while (this.next < this.ac.currentTime + .15) {
+      const i = this.step % 32, t = this.next, bpm = this.danger ? 205 : this.turbo ? 190 : 160;
+      if (mel[i]) this.tone(mel[i], .11, 'square', .09, t, 0, this.music);
+      if (i % 2 === 0) this.tone(bass[(i / 4) | 0] * (i % 4 ? 2 : 1), .14, 'triangle', .3, t, 0, this.music);
+      if (i % 4 === 0) this.tone(130, .1, 'sine', .5, t, 45, this.music);
+      if (i % 4 === 2) this.noise(.08, .25, 1800, t, this.music);
+      this.noise(.025, .09, 7000, t, this.music);
+      if (this.danger && i % 8 === 0) this.tone(440, .4, 'sawtooth', .08, t, 880, this.music);
+      this.next += 60 / bpm / 2; this.step++;
+    }
+  }
+};
+
+/* ================= FACES ================= */
+function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+function path(g, d, fill, stroke, lw) {
+  const p = new Path2D(d);
+  if (fill) { g.fillStyle = fill; g.fill(p); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 16; g.stroke(p); }
+}
+
+// Vector portrait of Mr. Keshavarz, traced in the coordinate space of the reference art
+function teacherVector() {
+  const c = mk(285, 420), g = c.getContext('2d');
+  g.scale(.25, .25); g.translate(-378, -122);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const ink = '#2b0f10', hair = '#211c1e';
+  path(g, 'M395,790 C370,640 400,520 470,420 C550,300 650,220 790,190 C900,170 950,135 1050,132 C1100,130 1110,155 1130,150 C1190,140 1220,175 1245,200 C1330,190 1375,245 1392,295 C1460,325 1485,385 1462,438 C1510,480 1525,540 1492,620 C1490,590 1485,575 1475,560 C1500,640 1455,730 1440,765 L1300,900 L720,1200 L560,1338 C500,1300 470,1250 472,1165 C440,1060 420,930 395,840 Z', hair, ink);
+  // neck
+  path(g, 'M560,1150 C570,1300 540,1450 528,1540 C640,1700 850,1800 1050,1800 C1120,1800 1170,1765 1190,1740 L1205,1590 L900,1400 Z', '#e2a07a', ink);
+  path(g, 'M575,1250 C700,1520 950,1640 1200,1600 L1192,1670 C900,1760 660,1540 565,1420 Z', '#c47b5d');
+  // face
+  const face = 'M690,560 C740,470 860,450 950,468 C1050,490 1130,525 1210,500 C1270,480 1320,470 1350,495 C1420,610 1420,720 1450,820 C1428,900 1438,940 1464,1030 C1482,1120 1452,1250 1430,1350 C1400,1470 1340,1545 1280,1592 C1220,1625 1110,1628 1040,1608 C900,1585 720,1480 640,1365 C590,1290 570,1180 570,1040 L600,900 C630,800 720,720 690,560 Z';
+  path(g, face, '#efb48c');
+  g.save(); g.clip(new Path2D(face));
+  path(g, 'M560,500 L850,480 C720,560 660,700 720,760 C640,900 650,1100 760,1200 L850,1700 L500,1700 Z', '#d18862');
+  path(g, 'M600,1020 C680,1200 780,1275 855,1272 C940,1265 960,1180 1070,1170 C1130,1165 1210,1180 1280,1172 C1340,1230 1380,1340 1470,1120 L1470,1700 L560,1700 Z', 'rgba(105,88,80,.34)');
+  g.restore();
+  path(g, face, null, ink, 18);
+  // ear
+  path(g, 'M568,915 C530,835 430,815 405,935 C385,1040 440,1100 470,1165 C500,1215 550,1215 578,1188 Z', '#e5a27c', ink, 18);
+  path(g, 'M450,945 C470,890 530,930 550,1010 C500,990 490,1050 540,1090 C560,1110 530,1120 515,1100', null, '#7a3228', 14);
+  // hair front
+  path(g, 'M418,885 C370,720 420,510 560,352 C700,215 900,158 1100,170 C1260,185 1375,275 1390,385 C1400,450 1372,500 1340,482 C1300,470 1265,505 1235,495 C1220,500 1185,525 1150,507 C1100,500 1050,478 1005,465 C975,478 935,455 915,470 C870,445 780,450 720,505 C680,550 660,620 700,710 C660,770 630,820 628,870 C615,930 640,1000 630,1022 C605,1030 580,1018 575,1000 C568,930 562,890 545,865 C520,830 450,820 418,885 Z', hair, ink);
+  path(g, 'M815,268 C960,250 1030,330 1080,420 C1120,480 1180,515 1230,480 C1300,420 1300,300 1220,200', null, ink, 24);
+  [['M575,370 C700,385 740,290 830,270'],['M575,492 C680,510 760,450 870,450 C900,455 915,462 925,468'],['M550,672 C610,650 640,570 700,520'],['M760,245 C860,160 990,180 1055,268'],['M835,390 C900,420 940,470 975,475'],['M1130,160 C1200,200 1240,260 1230,275']].forEach(d => path(g, d[0], null, ink, 15));
+  ['M745,343 C800,330 840,345 850,358','M555,410 C640,430 690,400 760,380','M860,295 C930,300 950,350 965,362','M925,258 C1010,270 1080,330 1100,362','M1010,245 C1070,270 1110,320 1125,350','M510,630 C560,620 610,580 645,565','M465,738 C520,725 560,700 585,690','M1150,250 C1180,290 1185,320 1190,340','M1290,270 C1320,330 1320,380 1310,400','M1350,295 C1370,340 1350,390 1340,400','M520,740 C560,720 590,690 600,680','M495,540 C540,510 580,500 610,512'].forEach(d => path(g, d, null, '#5a5356', 14));
+  // brows
+  path(g, 'M758,845 C830,775 890,752 950,768 C1030,790 1080,815 1135,798 C1122,845 1095,866 1052,863 C970,858 920,815 870,812 C830,814 795,832 758,845 Z', hair, ink, 10);
+  path(g, 'M1232,812 C1300,800 1350,765 1405,766 C1435,782 1448,808 1440,848 C1420,822 1400,815 1375,824 C1320,850 1280,868 1228,858 C1220,850 1225,820 1232,812 Z', hair, ink, 10);
+  // eyes
+  [['M838,908 C885,866 990,860 1048,918 C990,945 890,948 838,908 Z', 938, 902, 37], ['M1228,912 C1262,878 1345,874 1388,908 C1350,940 1265,940 1228,912 Z', 1296, 904, 32]].forEach(e => {
+    path(g, e[0], '#fbf7f1');
+    g.save(); g.clip(new Path2D(e[0]));
+    g.fillStyle = '#2a1715'; g.beginPath(); g.arc(e[1], e[2], e[3], 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(e[1] + 18, e[2] - 10, 9, 0, 7); g.fill();
+    g.restore(); path(g, e[0], null, ink, 12);
+  });
+  path(g, 'M835,885 C900,840 990,845 1055,890', null, ink, 20);
+  path(g, 'M1225,895 C1260,855 1340,855 1395,892', null, ink, 20);
+  ['M870,975 C930,990 1000,970 1040,945','M950,1010 C1010,995 1040,970 1060,950','M1250,965 C1270,985 1320,985 1350,970','M1150,760 C1165,820 1140,850 1110,862','M1218,765 C1215,810 1225,840 1240,855','M990,660 C1070,650 1150,690 1260,672'].forEach(d => path(g, d, null, '#9c5543', 12));
+  // nose
+  path(g, 'M1208,870 C1195,900 1228,930 1243,1010 C1260,1080 1285,1130 1250,1170 C1225,1200 1185,1198 1155,1180', null, ink, 16);
+  path(g, 'M1110,1068 C1050,1045 1025,1120 1055,1150 C1065,1162 1085,1162 1090,1160', null, '#6b251c', 15);
+  path(g, 'M1080,1140 C1110,1125 1140,1150 1160,1170 C1125,1165 1085,1165 1080,1140 Z', ink);
+  path(g, 'M1270,1062 C1300,1090 1305,1140 1265,1150', null, '#7a3228', 14);
+  // mouth and lines
+  path(g, 'M1035,1105 C990,1160 960,1210 940,1245 M940,1240 C925,1270 920,1290 920,1308 M1295,1135 C1320,1180 1335,1200 1340,1235', null, '#8a4436', 13);
+  path(g, 'M978,1340 C1040,1300 1110,1270 1160,1285 C1190,1300 1220,1270 1260,1285 L1300,1330 C1220,1300 1195,1325 1150,1314 C1085,1305 1030,1322 978,1340 Z', '#9a4c40', ink, 11);
+  path(g, 'M1020,1335 C1100,1310 1230,1305 1285,1322 C1210,1370 1100,1370 1020,1335 Z', '#d98670');
+  path(g, 'M1110,1372 C1150,1362 1200,1365 1225,1360 M1095,1430 C1140,1412 1190,1420 1235,1430', null, '#6b2f26', 14);
+  return c;
+}
+
+function studentVector() {
+  const c = mk(300, 360), g = c.getContext('2d');
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  path(g, 'M120,270 L120,350 L190,350 L190,270 Z', '#e8a982', '#2b0f10', 8);
+  path(g, 'M50,170 C40,60 260,50 262,175 C262,260 220,315 160,315 C90,315 55,255 50,170 Z', '#f6c29b', '#2b0f10', 9);
+  path(g, 'M62,170 C25,145 18,215 68,222 Z', '#f0b48d', '#2b0f10', 8);
+  path(g, 'M50,180 C20,90 80,25 150,38 C170,8 200,20 195,38 C245,35 285,95 262,165 C250,135 240,120 228,105 C190,128 130,125 100,100 C95,130 75,135 68,185 Z', '#2a2224', '#140c0c', 8);
+  [[135,180],[215,180]].forEach(([x, y]) => {
+    g.fillStyle = '#fff'; g.strokeStyle = '#2b0f10'; g.lineWidth = 7;
+    g.beginPath(); g.ellipse(x, y, 25, 30, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#2b1a14'; g.beginPath(); g.arc(x + 7, y + 3, 11, 0, 7); g.fill();
+  });
+  path(g, 'M108,138 L155,126 M195,126 L240,138', null, '#2a2224', 11);
+  path(g, 'M180,205 Q200,230 178,234', null, '#a5624a', 7);
+  path(g, 'M140,258 Q180,240 218,258 Q205,298 170,292 Q145,285 140,258 Z', '#7a1f22', '#2b0f10', 7);
+  path(g, 'M150,262 Q180,252 208,262 L204,270 L154,270 Z', '#fff');
+  path(g, 'M265,110 Q295,150 275,165 Q252,165 265,110 Z', '#8fd3ff', '#1c6ea4', 5);
+  return c;
+}
+
+// Crops an uploaded photo; removes a plain white/transparent background when possible
+function processPhoto(img) {
+  const k = Math.min(1, 360 / Math.max(img.width, img.height));
+  const w = Math.max(1, img.width * k | 0), h = Math.max(1, img.height * k | 0);
+  const c = mk(w, h), g = c.getContext('2d');
+  g.drawImage(img, 0, 0, w, h);
+  let cut = false;
+  try {
+    const d = g.getImageData(0, 0, w, h), a = d.data;
+    const bg = i => a[i + 3] < 20 || (a[i] > 238 && a[i + 1] > 238 && a[i + 2] > 238);
+    if ([0, w - 1, (h - 1) * w, h * w - 1].filter(p => bg(p * 4)).length >= 2) {
+      const seen = new Uint8Array(w * h), st = [];
+      for (let x = 0; x < w; x++) st.push(x, (h - 1) * w + x);
+      for (let y = 0; y < h; y++) st.push(y * w, y * w + w - 1);
+      while (st.length) {
+        const p = st.pop();
+        if (seen[p] || !bg(p * 4)) continue;
+        seen[p] = 1; a[p * 4 + 3] = 0;
+        const x = p % w;
+        if (x > 0) st.push(p - 1); if (x < w - 1) st.push(p + 1);
+        if (p >= w) st.push(p - w); if (p < w * (h - 1)) st.push(p + w);
+      }
+      let x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 20) {
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      if (x1 - x0 > 20 && y1 - y0 > 20) {
+        g.putImageData(d, 0, 0);
+        const o = mk(x1 - x0 + 1, y1 - y0 + 1);
+        o.getContext('2d').drawImage(c, -x0, -y0);
+        cut = true; return o;
+      }
+    }
+  } catch (e) { /* tainted canvas (file://) - fall back to oval crop */ }
+  if (!cut) {
+    const o = mk(260, 320), q = o.getContext('2d');
+    q.beginPath(); q.ellipse(130, 160, 124, 154, 0, 0, 7); q.save(); q.clip();
+    const s = Math.max(260 / w, 320 / h);
+    q.drawImage(c, (260 - w * s) / 2, (320 - h * s) / 2, w * s, h * s);
+    q.restore(); q.lineWidth = 9; q.strokeStyle = '#2b0f10'; q.stroke();
+    return o;
+  }
+}
+
+const DEF_T = teacherVector(), DEF_S = studentVector();
+let faceT = DEF_T, faceS = DEF_S, customT = false;
+
+function drawFace(g, f, cx, bottom, h) {
+  let w = h * f.width / f.height;
+  if (w > h * 1.1) { w = h * 1.1; h = w * f.height / f.width; }
+  g.drawImage(f, cx - w / 2, bottom - h, w, h);
+}
+function previews() {
+  [['pvS', faceS], ['pvT', faceT]].forEach(([id, f]) => {
+    const g = $(id).getContext('2d'); g.clearRect(0, 0, 168, 200);
+    const s = Math.min(156 / f.width, 188 / f.height);
+    g.drawImage(f, 84 - f.width * s / 2, 100 - f.height * s / 2, f.width * s, f.height * s);
+  });
+}
+function loadImg(src, ok, bad) { const i = new Image(); i.onload = () => ok(i); i.onerror = bad || null; i.src = src; }
+function upload(input, who) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => loadImg(r.result, img => {
+    const c = processPhoto(img);
+    if (who === 'T') { faceT = c; customT = true; } else faceS = c;
+    store.set('k_face' + who, c.toDataURL()); previews(); Sound.init(); Sound.page();
+  }, () => alert('این فایل عکس نبود! مثل تکلیفت خالیه!'));
+  r.readAsDataURL(file); input.value = '';
+}
+// Saved uploads, or an optional keshavarz.png / .jpg placed next to this file
+['S', 'T'].forEach(who => {
+  const saved = store.get('k_face' + who);
+  if (saved) loadImg(saved, i => {
+    const c = mk(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0);
+    if (who === 'T') { faceT = c; customT = true; } else faceS = c; previews();
+  });
+});
+function tryDefaultFile() {
+  const use = i => { if (!customT) { faceT = processPhoto(i); previews(); } };
+  loadImg('keshavarz.png', use, () => loadImg('keshavarz.jpg', use));
+}
+if (!store.get('k_faceT')) tryDefaultFile();
+
+/* ================= CANVAS SETUP ================= */
+const cv = $('game'), ctx = cv.getContext('2d');
+let W = 800, H = 450, GY = 370, PX = 400, SC = 1, DPR = 1;
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  const cw = window.innerWidth, ch = window.innerHeight;
+  cv.width = cw * DPR; cv.height = ch * DPR;
+  SC = Math.min(cw / 640, ch / 430);
+  W = cw / SC; H = ch / SC;
+  GY = Math.min(H - 70, H / 2 + 155);
+  PX = clamp(W * .5, 330, 480);
+}
+window.addEventListener('resize', resize); resize();
+
+/* ================= DRAW HELPERS ================= */
+function rr(g, x, y, w, h, r, fill, stroke, lw) {
+  g.beginPath();
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 3; g.stroke(); }
+}
+function txt(g, s, x, y, size, color, stroke, disp = true) {
+  g.font = `${disp ? '' : '800 '}${size}px ${disp ? 'Lalezar, ' : ''}Vazirmatn, Tahoma`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = size / 5; g.lineJoin = 'round'; g.strokeText(s, x, y); }
+  g.fillStyle = color; g.fillText(s, x, y);
+}
+function circle(g, x, y, r, fill, stroke, lw) {
+  g.beginPath(); g.arc(x, y, r, 0, 7);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); }
+}
+function line(g, pts, color, lw) {
+  g.strokeStyle = color; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+}
+function limb(g, x, y, a1, a2, l1, l2, color, w, end) {
+  const kx = x + Math.sin(a1) * l1, ky = y + Math.cos(a1) * l1;
+  const fx = kx + Math.sin(a2) * l2, fy = ky + Math.cos(a2) * l2;
+  line(g, [[x, y], [kx, ky], [fx, fy]], '#1b1012', w + 4);
+  line(g, [[x, y], [kx, ky], [fx, fy]], color, w);
+  if (end === 'shoe') rr(g, fx - 6, fy - 5, 19, 10, 5, '#fff', '#1b1012', 2.5);
+  if (end === 'boot') rr(g, fx - 8, fy - 6, 25, 12, 5, '#3b2316', '#120a06', 2.5);
+  if (end === 'hand') circle(g, fx, fy, w * .6, '#f0b48d', '#1b1012', 2);
+  return [fx, fy];
+}
+function bubble(g, s, x, y, color = '#fff', size = 17) {
+  g.font = `${size}px Lalezar, Vazirmatn, Tahoma`; g.direction = 'rtl';
+  const words = s.split(' '), lines = [''];
+  words.forEach(word => {
+    const t = (lines[lines.length - 1] + ' ' + word).trim();
+    if (g.measureText(t).width > 190 && lines[lines.length - 1]) lines.push(word); else lines[lines.length - 1] = t;
+  });
+  const w = Math.max(...lines.map(l => g.measureText(l).width)) + 26, h = lines.length * (size + 6) + 14;
+  const bx = clamp(x - w / 2, 6, W - w - 6), by = Math.max(6, y - h - 14);
+  const tx = clamp(x, bx + 16, bx + w - 16);
+  rr(g, bx, by, w, h, 15, color, '#1b1b1b', 3);
+  g.beginPath(); g.moveTo(tx - 9, by + h - 2); g.lineTo(x, by + h + 13); g.lineTo(tx + 9, by + h - 2);
+  g.fillStyle = color; g.fill(); line(g, [[tx - 9, by + h], [x, by + h + 13], [tx + 9, by + h]], '#1b1b1b', 3);
+  lines.forEach((l, i) => txt(g, l, bx + w / 2, by + 7 + (size + 6) * (i + .5), size, '#1b1b1b'));
+}
+function burst(g, x, y, r, fill) {
+  g.beginPath();
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, q = i % 2 ? r * .62 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * .75); }
+  g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = '#1b1b1b'; g.lineWidth = 3; g.stroke();
+}
+
+/* ================= CHARACTERS ================= */
+function drawStudent(g, x, y, t, o = {}) {
+  g.save(); g.translate(x, y);
+  if (o.slide) {
+    limb(g, 4, -18, 1.25, 1.3, 20, 20, '#33415c', 11, 'shoe');
+    limb(g, 0, -14, 1.1, 1.55, 20, 20, '#2b374f', 11, 'shoe');
+    g.save(); g.translate(2, -16); g.rotate(-1.15);
+    rr(g, -24, -34, 15, 30, 7, '#e03131', '#1b1012', 3);
+    rr(g, -13, -36, 26, 40, 10, '#4c6ef5', '#1b1012', 3);
+    g.restore();
+    drawFace(g, faceS, -30, -10, 46);
+    limb(g, -18, -25, 1.9, 2.3, 16, 14, '#4c6ef5', 8, 'hand');
+  } else {
+    const p = o.air ? 1.2 : t * 15, s = Math.sin(p);
+    const bob = o.air ? 0 : Math.abs(Math.cos(p)) * 4;
+    g.translate(0, -bob); g.rotate(o.tumble || .08);
+    limb(g, -2, -40, -s * .9, -s * .9 - .5 - Math.max(0, Math.cos(p)) * .8, 20, 19, '#2b374f', 11, 'shoe');
+    limb(g, -3, -68, s * 1.1, s * 1.1 + 1.3, 17, 15, '#3b5bdb', 8, 'hand');
+    rr(g, -27, -73, 17, 30, 8, '#e03131', '#1b1012', 3);
+    rr(g, -14, -76, 27, 40, 10, '#4c6ef5', '#1b1012', 3);
+    line(g, [[-2, -73], [-6, -50]], '#c92a2a', 5);
+    limb(g, 3, -40, s * .9, s * .9 - .5 - Math.max(0, -Math.cos(p)) * .8, 20, 19, '#33415c', 11, 'shoe');
+    drawFace(g, faceS, 4, -68, 50);
+    limb(g, 2, -68, -s * 1.1, -s * 1.1 + 1.3, 17, 15, '#4c6ef5', 8, 'hand');
+  }
+  g.restore();
+}
+
+function shirt(g) {
+  const body = new Path2D('M-20,-122 Q0,-130 22,-122 L18,-66 L-16,-66 Z');
+  g.fillStyle = '#fff'; g.fill(body);
+  g.save(); g.clip(body); g.fillStyle = '#16161a'; g.strokeStyle = '#16161a'; g.lineWidth = 1.8;
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) {
+    const x = -22 + c * 11 + (r % 2) * 5, y = -124 + r * 11, k = (r * 2 + c) % 4;
+    g.beginPath();
+    if (k === 0) { g.moveTo(x, y + 7); g.lineTo(x + 4, y); g.lineTo(x + 8, y + 7); g.fill(); }
+    else if (k === 1) g.strokeRect(x + 1, y + 1, 5, 5);
+    else if (k === 2) { g.moveTo(x, y + 2); g.lineTo(x + 3, y + 6); g.lineTo(x + 6, y + 2); g.lineTo(x + 9, y + 6); g.stroke(); }
+    else { g.moveTo(x + 4, y); g.lineTo(x + 7, y + 3); g.lineTo(x + 4, y + 7); g.lineTo(x + 1, y + 3); g.fill(); }
+  }
+  g.restore();
+  g.strokeStyle = '#1b1012'; g.lineWidth = 3; g.stroke(body);
+  line(g, [[-7, -124], [3, -113], [11, -124]], '#1b1012', 2.5);
+}
+
+function drawTeacher(g, x, y, t, o = {}) {
+  g.save(); g.translate(x, y);
+  const p = o.frozen ? 1.1 : t * 11, s = Math.sin(p);
+  g.translate(0, o.frozen ? 0 : -Math.abs(Math.cos(p)) * 4);
+  g.rotate(o.frozen ? 0 : .09);
+  limb(g, -4, -66, -s * .85, -s * .85 - .4 - Math.max(0, Math.cos(p)) * .7, 34, 31, '#23252e', 14, 'boot');
+  limb(g, -10, -114, s * .9, s * .9 + 1.2, 28, 25, '#d9d9de', 11, 'hand');
+  shirt(g);
+  rr(g, -17, -70, 36, 9, 3, '#141414');
+  limb(g, 7, -66, s * .85, s * .85 - .4 - Math.max(0, -Math.cos(p)) * .7, 34, 31, '#2c2f3a', 14, 'boot');
+  drawFace(g, faceT, 7, -112, 76);
+  // ruler arm: reaches forward when dangerously close, raised when winding up
+  const a1 = o.windup ? 2.5 : o.reach ? 1.45 : 1.0 + s * .15;
+  const a2 = o.windup ? 3.3 : o.reach ? 1.65 : 2.3;
+  const hand = limb(g, 6, -112, a1, a2, 29, 27, '#f4f4f6', 11);
+  if (o.windup) { g.save(); g.translate(...hand); g.rotate(t * 8); rr(g, -4, -14, 8, 28, 3, '#fff', '#555', 2); g.restore(); }
+  else {
+    g.save(); g.translate(...hand); g.rotate(o.reach ? -.08 + Math.sin(t * 20) * .1 : -1.1);
+    rr(g, -12, -4, o.reach ? 82 : 58, 9, 2, '#e9b44c', '#5c3a0a', 2);
+    for (let i = 0; i < (o.reach ? 11 : 7); i++) line(g, [[i * 6, -3], [i * 6, i % 2 ? 0 : 2]], '#5c3a0a', 1);
+    g.restore();
+  }
+  circle(g, hand[0], hand[1], 7, '#f0b48d', '#1b1012', 2);
+  if (o.frozen) {
+    g.fillStyle = 'rgba(120,200,255,.28)'; rr(g, -42, -196, 92, 200, 18, 'rgba(120,200,255,.28)', '#a5d8ff', 3);
+    txt(g, '❄', -30, -180, 24, '#fff'); txt(g, '❄', 38, -40, 20, '#fff');
+  }
+  g.restore();
+}
+
+/* ================= BACKGROUND ================= */
+const POSTERS = ['توانا بود هر که دانا بود', 'در راهرو ندوید!', 'امتحان ریاضی: شنبه', 'مرشد فراموش نشود', 'سکوت را رعایت کنید'];
+function drawHall(g, scroll, t) {
+  const top = GY - 290;
+  g.fillStyle = '#f7e9c4'; g.fillRect(0, 0, W, GY);
+  g.fillStyle = '#c9b48b'; g.fillRect(0, 0, W, Math.max(0, top));
+  g.fillStyle = '#a98f63'; g.fillRect(0, top - 6, W, 8);
+  g.fillStyle = '#5f9e82'; g.fillRect(0, GY - 95, W, 95);
+  g.fillStyle = '#3f7a62'; g.fillRect(0, GY - 98, W, 7);
+  const S = 330, off = scroll * .55;
+  for (let i = Math.floor(off / S) - 1; i * S - off < W + S; i++) {
+    const x = i * S - off, k = ((i % 3) + 3) % 3, n = Math.abs(i);
+    if (k === 0) { // classroom door
+      rr(g, x + 40, GY - 196, 92, 196, 6, '#a5673f', '#5a3318', 5);
+      rr(g, x + 58, GY - 176, 56, 44, 5, '#bfe3f5', '#5a3318', 3);
+      circle(g, x + 116, GY - 92, 5, '#ffd43b', '#5a3318');
+      rr(g, x + 43, GY - 232, 86, 27, 5, '#1d4433', '#9a6a3a', 3);
+      txt(g, ['کلاس هشتم ۱', 'دفتر دبیران', 'کلاس هفتم ۲', 'دفتر مدیر'][n % 4], x + 86, GY - 218, 14, '#fff');
+    } else if (k === 1) { // window
+      rr(g, x + 25, GY - 240, 140, 110, 4, '#9bd4f5', '#fff', 8);
+      circle(g, x + 130, GY - 210, 14, '#ffe066');
+      circle(g, x + 70, GY - 165, 25, '#69a85c'); circle(g, x + 98, GY - 158, 20, '#7bbb6a');
+      line(g, [[x + 95, GY - 240], [x + 95, GY - 130]], '#fff', 6);
+      for (let r = 0; r < 10; r++) rr(g, x + 40 + r * 11, GY - 80, 7, 55, 3, '#e9ecef', '#868e96', 1.5);
+    } else { // bulletin board
+      rr(g, x + 15, GY - 225, 170, 105, 5, '#c98b4f', '#7a4a1f', 6);
+      rr(g, x + 26, GY - 214, 148, 36, 3, '#fff9db');
+      txt(g, POSTERS[n % POSTERS.length], x + 100, GY - 196, 15, '#c92a2a');
+      ['#ffc9c9', '#b2f2bb', '#a5d8ff'].forEach((c, j) => { rr(g, x + 28 + j * 50, GY - 170, 42, 40, 2, c); circle(g, x + 49 + j * 50, GY - 168, 3, '#e03131'); });
+    }
+    if (k === 2 && n % 2) { // clock
+      circle(g, x + 250, GY - 230, 24, '#fff', '#333', 4);
+      line(g, [[x + 250, GY - 230], [x + 250 + Math.sin(t) * 16, GY - 230 - Math.cos(t) * 16]], '#e03131', 2);
+      line(g, [[x + 250, GY - 230], [x + 262, GY - 230]], '#222', 3);
+    }
+    rr(g, x + 215, top, 80, 10, 4, '#fff8c9');
+  }
+  // floor
+  g.fillStyle = '#b9aa94'; g.fillRect(0, GY, W, H - GY);
+  const TS = 70, o2 = scroll % (TS * 2);
+  for (let r = 0; r * 26 < H - GY; r++) for (let x = -o2 - TS * 2; x < W + TS * 2; x += TS * 2) {
+    g.fillStyle = '#d8ccb6'; g.fillRect(x + (r % 2) * TS, GY + r * 26, TS, 26);
+  }
+  g.fillStyle = '#6b5a45'; g.fillRect(0, GY, W, 5);
+}
+
+/* ================= GAME STATE ================= */
+let state = 'menu', clock = 0, stateT = 0, G = null, name = 'علی حاجیان';
+let holdSlide = false;
+
+function newGame() {
+  G = {
+    meters: 0, pages: 0, dist: 70, speed: 320, scroll: 0,
+    y: 0, vy: 0, air: false, slide: 0, buffer: 0,
+    obs: [], items: [], shots: [], parts: [], trail: [],
+    spawn: 380, powerIn: 3, throwIn: rnd(6, 9), windup: 0, throwHigh: false,
+    turbo: 0, shield: false, freeze: 0, slow: 0, inv: 0, shake: 0,
+    talk: 2.5, who: 0, tb: null, sb: null, alarm: 0, lastT: -1, lastS: -1
+  };
+  hudCache = '';
+}
+
+function say(who, s, dur = 2.4) {
+  G[who === 't' ? 'tb' : 'sb'] = { s, t: dur };
+  Sound.talk(who === 't');
+}
+function floatText(s, x, y, color = '#ffd43b') { G.parts.push({ x, y, vx: 0, vy: -60, life: 1.1, text: s, color }); }
+function puff(x, y, n, color, sp = 120) {
+  for (let i = 0; i < n; i++) G.parts.push({ x, y, vx: rnd(-sp, sp), vy: rnd(-sp, sp * .4), g: 300, life: rnd(.3, .8), r: rnd(2, 6), color });
+}
+
+function jump() {
+  if (state !== 'play') return;
+  G.buffer = .13;
+}
+function slide() {
+  if (state !== 'play') return;
+  if (G.air) G.vy = Math.max(G.vy, 650);
+  else if (G.slide <= 0) { Sound.slide(); puff(PX, GY - 4, 8, '#fff'); }
+  G.slide = .72; G.buffer = 0;
+}
+
+const SIZES = { // w, h, bottom offset from ground, safe action
+  desk: [72, 52, 0], wet: [96, 26, 0], bags: [62, 58, 0],
+  chalk: [44, 30, 58], mark: [46, 40, 56], gonia: [50, 40, 56]
+};
+
+function spawnStuff() {
+  const gap = G.speed * rnd(1.05, 1.65), x = W + 60;
+  G.powerIn--;
+  if (G.powerIn <= 0) {
+    const type = pick(['juice', 'juice', 'note', 'bell']);
+    G.items.push({ type, x, y: pick([42, 105]) });
+    G.powerIn = 4 + (Math.random() * 3 | 0);
+    G.spawn = G.speed * .8;
+    return;
+  }
+  const type = pick(G.meters < 40 ? ['desk', 'bags', 'chalk'] : Object.keys(SIZES));
+  const [w, h, b] = SIZES[type];
+  G.obs.push({ type, x, w, h, b });
+  if (Math.random() < .7) {
+    if (b === 0) for (let i = 0; i < 3; i++) G.items.push({ type: 'page', x: x + w / 2 + (i - 1) * 50, y: i === 1 ? 135 : 110 });
+    else for (let i = 0; i < 3; i++) G.items.push({ type: 'page', x: x + w / 2 + (i - 1) * 42, y: 24 });
+  } else if (Math.random() < .6) for (let i = 0; i < 4; i++) G.items.push({ type: 'page', x: x + gap * .4 + i * 36, y: 40 });
+  G.spawn = gap;
+}
+
+function hit(type, o) {
+  if (G.turbo > 0) { o.fly = true; o.vy = -420; puff(PX + 20, GY - 40, 14, '#ffd43b', 250); Sound.shield(); return; }
+  if (G.inv > 0) return;
+  o.done = true;
+  if (G.shield) {
+    G.shield = false; G.inv = 1; o.fly = true; o.vy = -420; Sound.shield();
+    floatText('سپر دفتر زرنگ‌ها!', PX, GY - 120, '#8ce99a'); puff(PX, GY - 50, 25, '#8ce99a', 220); return;
+  }
+  Sound.crash(); G.inv = 1.2; G.shake = .4;
+  if (type === 'wet') {
+    G.dist -= 20; G.slow = 1.6; floatText('لیز خوردی!', PX, GY - 115, '#74c0fc'); puff(PX, GY - 5, 30, '#74c0fc', 200);
+    say('s', 'آخ! کف رو تازه تی کشیدن!');
+  } else {
+    G.dist -= 27; G.slow = .7; o.fly = true; o.vy = -300;
+    G.parts.push({ x: PX + 20, y: GY - 60, vx: 0, vy: 0, life: .5, boom: pick(['بوم!', 'شَتَرَق!', 'آخ!']) });
+  }
+  if (Math.random() < .7) say('t', pick(T_LINES));
+}
+
+function collect(it) {
+  const y = GY - it.y;
+  if (it.type === 'page') { G.pages++; Sound.page(); floatText('+۱ مرشد', it.x, y - 10, '#fff'); puff(it.x, y, 5, '#fff', 80); return; }
+  puff(it.x, y, 24, pick(['#ffd43b', '#ff8787', '#74c0fc']), 220);
+  if (it.type === 'juice') { G.turbo = 5; G.slow = 0; Sound.power(); floatText('کیک و ساندیس! توربووو!', PX, GY - 130); say('s', 'انرژی گرفتم! خداحافظ آقا!'); }
+  if (it.type === 'note') { G.shield = true; Sound.power(); floatText('دفتر بچه‌زرنگ: سپر!', PX, GY - 130, '#8ce99a'); }
+  if (it.type === 'bell') { G.freeze = 4; G.windup = 0; G.shots = []; Sound.bell(); floatText('زنگ تفریح!! 🔔', PX, GY - 130); say('t', 'زنگ هنوز نخورده!', 4); }
+}
+
+function update(dt) {
+  const d = G;
+  d.turbo = Math.max(0, d.turbo - dt); d.freeze = Math.max(0, d.freeze - dt);
+  d.slow = Math.max(0, d.slow - dt); d.inv = Math.max(0, d.inv - dt); d.shake = Math.max(0, d.shake - dt);
+  const base = Math.min(540, 320 + d.meters * .55);
+  d.speed = base * (d.turbo > 0 ? 1.65 : d.slow > 0 ? .7 : 1);
+  const dx = d.speed * dt;
+  d.scroll += dx; d.meters += dx / 32;
+
+  // teacher distance
+  if (d.freeze > 0) d.dist += 7 * dt;
+  else if (d.turbo > 0) d.dist += 9 * dt;
+  else if (d.slow > 0) d.dist -= 3 * dt;
+  else d.dist += Math.max(.7, 2.2 - d.meters / 500) * dt;
+  d.dist = Math.min(100, d.dist);
+
+  // player physics
+  d.buffer -= dt;
+  if (d.buffer > 0 && !d.air) { d.vy = -720; d.air = true; d.slide = 0; d.buffer = 0; Sound.jump(); puff(PX, GY - 3, 7, '#fff'); }
+  if (d.air) {
+    d.vy += 1900 * dt; d.y += d.vy * dt;
+    if (d.y >= 0) { d.y = 0; d.vy = 0; d.air = false; puff(PX, GY - 3, 6, '#e9d8b8', 90); if (d.slide > 0 || holdSlide) { d.slide = Math.max(d.slide, .55); Sound.slide(); } }
+  }
+  if (!d.air) { d.slide = Math.max(0, d.slide - dt); if (holdSlide && d.slide < .12) d.slide = .12; }
+
+  d.spawn -= dx;
+  if (d.spawn <= 0 && d.windup <= 0 && !d.shots.length) spawnStuff();
+
+  // teacher throws (with warning)
+  if (d.freeze <= 0 && d.turbo <= 0) d.throwIn -= dt;
+  const clear = !d.obs.some(o => !o.done && !o.fly && o.x + o.w > PX - 40 && o.x < PX + d.speed * 1.7);
+  if (d.throwIn <= 0 && d.windup <= 0 && clear && d.dist > 32 && d.freeze <= 0 && d.turbo <= 0) {
+    d.windup = .75; d.throwHigh = Math.random() < .6;
+    say('t', d.throwHigh ? 'بگیر این گچ رو!' : 'خط‌کش اومد!', 1.6); Sound.alarm();
+  }
+  if (d.windup > 0) {
+    d.windup -= dt;
+    if (d.windup <= 0) {
+      // always arrives ~0.6s after release, however close the teacher is
+      const sx = teacherX() + 30;
+      d.shots.push({ x: sx, v: Math.max(120, (PX - 14 - sx) / .6), high: d.throwHigh, rot: 0 });
+      d.throwIn = rnd(7, 12); d.spawn = Math.max(d.spawn, d.speed * 1.3); Sound.throwS();
+    }
+  }
+
+  // collisions
+  const sliding = d.slide > 0 && !d.air;
+  const L = PX - (sliding ? 30 : 13), R = PX + (sliding ? 24 : 15);
+  const Top = GY + d.y - (sliding ? 46 : 100), Bot = GY + d.y;
+  d.obs.forEach(o => {
+    if (o.fly) { o.x += 260 * dt; o.vy += 1200 * dt; o.b -= o.vy * dt; return; }
+    o.x -= dx;
+    const ob = GY - o.b, ot = ob - o.h;
+    const pad = o.type === 'wet' ? 14 : 8;
+    if (!o.done && R > o.x + pad && L < o.x + o.w - pad && Bot > ot + 8 && Top < ob - 2) hit(o.type, o);
+  });
+  d.shots.forEach(s => {
+    s.x += s.v * dt; s.rot += 14 * dt;
+    const sy = GY - (s.high ? 72 : 22);
+    if (!s.done && !s.fly && s.x > L && s.x < R && sy + 9 > Top && sy - 9 < Bot) { hit('shot', s); if (s.done) s.gone = true; }
+  });
+  d.items.forEach(it => {
+    it.x -= dx;
+    const y = GY - it.y, cy = (Top + Bot) / 2;
+    if (Math.abs(it.x - PX) < 34 && Math.abs(y - cy) < (Bot - Top) / 2 + 18) { it.got = true; collect(it); }
+  });
+  d.obs = d.obs.filter(o => o.x > -150 && o.x < W + 800 && o.b > -300);
+  d.shots = d.shots.filter(s => !s.gone && !s.fly && s.x < W + 60);
+  d.items = d.items.filter(i => !i.got && i.x > -50);
+
+  if (d.turbo > 0) d.trail.push({ x: PX - 12, y: GY + d.y - (sliding ? 20 : 48) });
+  d.trail.forEach(p => p.x -= dx); d.trail = d.trail.slice(-24);
+  if (!d.air && Math.random() < dt * 14) puff(PX - 18, GY - 2, 1, '#fff8', 40);
+
+  // chatter
+  d.talk -= dt;
+  if (d.talk <= 0) {
+    d.talk = rnd(5, 8); d.who ^= 1;
+    if (d.who && d.freeze <= 0) { let i; do i = Math.random() * T_LINES.length | 0; while (i === d.lastT); d.lastT = i; say('t', T_LINES[i]); }
+    else { let i; do i = Math.random() * S_LINES.length | 0; while (i === d.lastS); d.lastS = i; say('s', S_LINES[i]); }
+  }
+
+  const danger = d.dist < 30 && d.freeze <= 0;
+  Sound.danger = danger; Sound.turbo = d.turbo > 0;
+  d.alarm -= dt;
+  if (danger && d.alarm <= 0) { Sound.alarm(); d.alarm = 1.3; }
+
+  if (d.dist <= 0) catchPlayer();
+}
+function updateFx(dt) {
+  G.parts.forEach(p => { p.life -= dt; p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; if (p.g) p.vy += p.g * dt; });
+  G.parts = G.parts.filter(p => p.life > 0);
+  ['tb', 'sb'].forEach(k => { if (G[k] && (G[k].t -= dt) <= 0) G[k] = null; });
+}
+const teacherX = () => PX - 62 - clamp(G.dist, 0, 100) / 100 * (PX - 112);
+
+/* ================= WORLD RENDER ================= */
+function drawObstacle(g, o, t) {
+  g.save(); g.translate(o.x, GY - o.b);
+  if (o.fly) { g.translate(o.w / 2, -o.h / 2); g.rotate(t * 12); g.translate(-o.w / 2, o.h / 2); }
+  const w = o.w, h = o.h;
+  if (o.type === 'desk') {
+    line(g, [[30, -44], [30, 0]], '#495057', 5); line(g, [[68, -44], [68, 0]], '#495057', 5);
+    rr(g, 22, -52, 52, 11, 3, '#c98b4f', '#5a3318', 3);
+    line(g, [[4, -48], [4, 0]], '#495057', 5); rr(g, 0, -28, 22, 8, 3, '#a5673f', '#5a3318', 2);
+    line(g, [[19, -24], [19, 0]], '#495057', 4); rr(g, -2, -50, 9, 20, 3, '#a5673f', '#5a3318', 2);
+    txt(g, '۲۰=؟', 49, -33, 11, '#1b1b1b');
+  } else if (o.type === 'bags') {
+    rr(g, 0, -26, 34, 26, 9, '#e8590c', '#3b1a05', 3); rr(g, 30, -28, 32, 28, 9, '#1971c2', '#062a4a', 3);
+    rr(g, 12, -46, 38, 22, 9, '#2f9e44', '#0b3315', 3);
+    g.save(); g.translate(32, -50); g.rotate(-.15); rr(g, -18, -8, 36, 14, 2, '#fff', '#333', 2); txt(g, '۰.۵', 0, 0, 13, '#e03131'); g.restore();
+    line(g, [[20, -20], [20, -8]], '#ffd43b', 3); line(g, [[46, -22], [46, -10]], '#ffd43b', 3);
+  } else if (o.type === 'wet') {
+    g.fillStyle = 'rgba(116,192,252,.75)'; g.beginPath(); g.ellipse(48, 4, 50, 8, 0, 0, 7); g.fill();
+    line(g, [[8, 0], [15, 3]], '#fff', 2);
+    g.beginPath(); g.moveTo(14, 0); g.lineTo(30, -42); g.lineTo(46, 0); g.closePath(); g.fillStyle = '#ffd43b'; g.fill(); g.strokeStyle = '#333'; g.lineWidth = 3; g.stroke();
+    txt(g, 'لیز!', 30, -13, 13, '#111');
+    line(g, [[64, -26], [88, -52]], '#8d5a2b', 4);
+    g.beginPath(); g.moveTo(54, -26); g.lineTo(80, -26); g.lineTo(76, 0); g.lineTo(58, 0); g.closePath(); g.fillStyle = '#e03131'; g.fill(); g.stroke();
+  } else {
+    g.translate(w / 2, -h / 2 + Math.sin(t * 9 + o.x / 60) * 2);
+    for (let i = 0; i < 3; i++) line(g, [[w / 2 + 4, -10 + i * 10], [w / 2 + 22 + i % 2 * 8, -10 + i * 10]], '#868e9688', 3);
+    if (o.type === 'chalk') { g.rotate(Math.sin(t * 7) * .25); rr(g, -22, -8, 44, 16, 6, '#fff', '#495057', 3); line(g, [[8, -7], [8, 7]], '#74c0fc', 5); }
+    else if (o.type === 'mark') { circle(g, 0, 0, 20, '#fff', '#e03131', 4); g.rotate(Math.sin(t * 6) * .2); line(g, [[-10, -10], [10, 10]], '#e03131', 7); line(g, [[10, -10], [-10, 10]], '#e03131', 7); }
+    else {
+      g.rotate(Math.sin(t * 5) * .15); g.beginPath(); g.moveTo(-25, 19); g.lineTo(25, 19); g.lineTo(-25, -20); g.closePath();
+      g.moveTo(-15, 11); g.lineTo(-15, -2); g.lineTo(2, 11); g.closePath();
+      g.fillStyle = '#69db7c'; g.fill('evenodd'); g.strokeStyle = '#1e5c2a'; g.lineWidth = 3; g.stroke();
+    }
+  }
+  g.restore();
+}
+function drawItem(g, it, t) {
+  const y = GY - it.y + Math.sin(t * 5 + it.x / 40) * 4;
+  g.save(); g.translate(it.x, y);
+  if (it.type === 'page') {
+    g.rotate(Math.sin(t * 3 + it.x / 50) * .2);
+    rr(g, -11, -14, 22, 28, 2, '#fff', '#1c4f8a', 2);
+    txt(g, 'مرشد', 0, -6, 9, '#c92a2a');
+    [2, 7].forEach(v => line(g, [[-6, v], [6, v]], '#74a7d8', 1.5));
+  } else {
+    circle(g, 0, 0, 25 + Math.sin(t * 8) * 2, 'rgba(255,236,120,.65)', '#f08c00', 3);
+    if (it.type === 'juice') {
+      rr(g, -15, -13, 15, 27, 4, '#ff922b', '#7a3a00', 2); line(g, [[-7, -13], [-2, -22]], '#e03131', 3); txt(g, '🍊', -7, 1, 9, '#000');
+      rr(g, 1, -1, 16, 15, 4, '#d9a05b', '#5a3318', 2); rr(g, 0, -6, 18, 8, 4, '#7a4a1f');
+    } else if (it.type === 'note') {
+      rr(g, -13, -16, 27, 32, 3, '#37b24d', '#0b3315', 2); rr(g, -8, -10, 18, 10, 2, '#fff'); txt(g, '۲۰', 1, -5, 10, '#e03131'); txt(g, '★', 1, 8, 12, '#ffd43b');
+    } else {
+      g.rotate(Math.sin(t * 14) * .3);
+      g.beginPath(); g.arc(0, -3, 11, Math.PI, 0); g.lineTo(16, 9); g.lineTo(-16, 9); g.closePath(); g.fillStyle = '#fab005'; g.fill(); g.strokeStyle = '#6b4300'; g.lineWidth = 2.5; g.stroke();
+      circle(g, 0, 13, 4, '#6b4300');
+    }
+    txt(g, { juice: 'ساندیس', note: 'سپر', bell: 'زنگ' }[it.type], 0, 36, 13, '#fff', '#1b1b1b');
+  }
+  g.restore();
+}
+function drawShot(g, s) {
+  g.save(); g.translate(s.x, GY - (s.high ? 72 : 22)); g.rotate(s.high ? s.rot : Math.sin(s.rot) * .2);
+  if (s.high) rr(g, -14, -6, 28, 12, 4, '#fff', '#333', 2.5);
+  else { rr(g, -26, -5, 52, 10, 2, '#e9b44c', '#5c3a0a', 2.5); for (let i = -20; i < 24; i += 6) line(g, [[i, -4], [i, 0]], '#5c3a0a', 1); }
+  g.restore();
+}
+
+function renderGame(g) {
+  const d = G, t = clock;
+  g.save();
+  if (d.shake > 0) g.translate(rnd(-8, 8) * d.shake * 2.5, rnd(-8, 8) * d.shake * 2.5);
+  drawHall(g, d.scroll, t);
+  // shadows
+  g.fillStyle = 'rgba(0,0,0,.2)';
+  [[PX, 24 * (1 + d.y / 300)], [teacherX(), 36]].forEach(([x, r]) => { g.beginPath(); g.ellipse(x, GY + 4, r, r / 5, 0, 0, 7); g.fill(); });
+  // rainbow trail
+  if (d.trail.length > 1) ['#ff6b6b', '#ff922b', '#ffd43b', '#51cf66', '#339af0', '#845ef7'].forEach((c, i) => line(g, d.trail.map(p => [p.x, p.y + (i - 2.5) * 6]), c, 6));
+  d.obs.forEach(o => drawObstacle(g, o, t));
+  d.items.forEach(i => drawItem(g, i, t));
+  const danger = d.dist < 30 && d.freeze <= 0, tx = teacherX();
+  drawTeacher(g, tx, GY, t, { frozen: d.freeze > 0, windup: d.windup > 0, reach: danger || state === 'caught' });
+  if (!(d.inv > 0 && Math.floor(t * 14) % 2 && state === 'play'))
+    drawStudent(g, PX, GY + d.y, t, { slide: d.slide > 0 && !d.air, air: d.air, tumble: state === 'caught' ? -.5 : 0 });
+  if (d.shield) circle(g, PX, GY + d.y - (d.slide > 0 ? 28 : 56), 62 + Math.sin(t * 7) * 2, 'rgba(140,233,154,.2)', '#40c057', 4);
+  d.shots.forEach(s => drawShot(g, s));
+  const incoming = d.shots.find(s => s.x < PX);
+  if (d.windup > 0 || incoming) {
+    const high = incoming ? incoming.high : d.throwHigh, wy = GY - (high ? 75 : 45);
+    burst(g, PX + 80, wy, incoming ? 54 : 46, incoming ? '#ff6b6b' : '#ffa94d');
+    txt(g, incoming ? (high ? '⬇ سُر بخور!' : '⬆ بپر!') : 'آماده باش!', PX + 80, wy, 18, '#fff', '#1b1b1b');
+  }
+  d.parts.forEach(p => {
+    g.globalAlpha = clamp(p.life * 2, 0, 1);
+    if (p.text) txt(g, p.text, clamp(p.x, 90, W - 90), p.y, 21, p.color, '#1b1b1b');
+    else if (p.boom) { burst(g, p.x, p.y, 52, '#ffd43b'); txt(g, p.boom, p.x, p.y, 25, '#c92a2a'); }
+    else circle(g, p.x, p.y, p.r, p.color);
+    g.globalAlpha = 1;
+  });
+  if (d.tb) bubble(g, d.tb.s, tx + 10, GY - 188, '#fff3bf');
+  if (d.sb) bubble(g, d.sb.s, PX + 25, GY + d.y - (d.tb && Math.abs(PX - tx) < 240 ? 180 : 122));
+  g.restore();
+  if (d.turbo > 0) for (let i = 0; i < 9; i++) { const y = rnd(0, H), x = rnd(0, W); line(g, [[x, y], [x + rnd(40, 110), y]], '#ffffffaa', 2); }
+  if (danger) {
+    const a = .3 + Math.sin(t * 10) * .15;
+    const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7);
+    gr.addColorStop(0, 'rgba(255,0,0,0)'); gr.addColorStop(1, `rgba(220,0,0,${a + .2})`);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    txt(g, '⚠ خطر! خط‌کش نزدیکه!', W / 2, GY + 40, 24, '#fff', '#c92a2a');
+  }
+}
+
+/* ================= CUTSCENE ================= */
+const CUT_END = 4.4;
+let cutCue = 0;
+function drawCut(g, t) {
+  const cx = W / 2, cy = H / 2;
+  if (t < 1.25) {
+    g.fillStyle = '#6d4323'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 46) line(g, [[0, y], [W, y + 6]], '#5a3318', 3);
+    g.save(); g.translate(cx, cy);
+    const z = Math.min(1, t * 5); g.scale(z, z); g.rotate((1 - z) * 2);
+    if (t < .65) {
+      rr(g, -125, -170, 250, 340, 12, '#1c7ed6', '#0b3d6e', 7);
+      rr(g, -105, -140, 210, 100, 10, '#fff');
+      txt(g, 'کتاب ریاضی مرشد', 0, -110, 29, '#c92a2a'); txt(g, 'پایه هشتم', 0, -68, 23, '#1b1b1b');
+      txt(g, 'π  √  △  ٪', 0, 30, 42, '#ffd43b'); txt(g, 'نام: ' + name, 0, 120, 20, '#fff');
+    } else {
+      rr(g, -255, -165, 250, 330, 6, '#fff', '#333', 4); rr(g, 5, -165, 250, 330, 6, '#fff', '#333', 4);
+      line(g, [[0, -165], [0, 165]], '#1c7ed6', 12);
+      if (t > .85) { burst(g, 0, 0, 165, '#ffd43b'); txt(g, '۱۰۰٪ سفید!!', 0, -18, 44, '#c92a2a', '#fff'); txt(g, 'حتی یک خط هم نه!', 0, 34, 23, '#1b1b1b'); }
+    }
+    g.restore();
+  } else if (t < 3.8) {
+    g.fillStyle = t > 2.95 ? '#c92a2a' : '#f59f00'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.18)';
+    for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283 + t * .5; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, W + H, a, a + .17); g.fill(); }
+    const sh = t > 2.95 ? rnd(-5, 5) : 0, fh = Math.min(290, H * .62);
+    const tx = cx - W * .23 + sh, bottom = Math.min(H - 20, cy + fh * .62);
+    drawFace(g, faceT, tx, bottom, fh * Math.min(1, .5 + (t - 1.25) * 3));
+    burst(g, tx + fh * .34, bottom - fh * .92, 36, '#fff'); txt(g, '!', tx + fh * .34, bottom - fh * .92, 52, '#e03131');
+    bubble(g, t > 2.95 ? 'الان می‌فرستم خط‌کش رو بیاری!' : 'مرشد رو ننوشتی؟! گند زدی که!', cx + W * .1, cy - 60, '#fff', 28);
+    if (t > 2.15) {
+      g.save(); g.translate(cx + W * .27, Math.min(H - 30, cy + 170)); g.scale(1.6, 1.6); g.translate(rnd(-1, 1), 0);
+      drawFace(g, faceS, 0, 0, 80); g.restore();
+      bubble(g, 'آقا به خدا دیشب برق رفت!', cx + W * .25, Math.min(H - 30, cy + 170) - 140, '#d0ebff', 23);
+    }
+    if (t > 2.95) {
+      g.save(); g.translate(cx, cy + 90); g.rotate(-.5 + Math.sin(t * 25) * .25);
+      rr(g, -130, -16, 260, 32, 4, '#e9b44c', '#5c3a0a', 4);
+      for (let i = -120; i < 125; i += 12) line(g, [[i, -15], [i, i % 24 ? -6 : 0]], '#5c3a0a', 2);
+      g.restore();
+    }
+  } else {
+    const k = (t - 3.8) / (CUT_END - 3.8);
+    g.save(); g.translate(cx, GY - 70); g.scale(2 - k, 2 - k); g.translate(-cx, -(GY - 70));
+    drawHall(g, k * 200, t);
+    drawTeacher(g, teacherX(), GY, t, { reach: true }); drawStudent(g, PX, GY, t);
+    g.restore();
+    burst(g, cx, cy - 90, 130, '#ffd43b'); txt(g, 'فرار کن!!!', cx, cy - 90, 56, '#c92a2a', '#fff');
+  }
+}
+
+/* ================= FLOW ================= */
+const show = (id, on) => $(id).classList.toggle('off', !on);
+function setState(s) {
+  state = s; stateT = 0; holdSlide = false;
+  show('menu', s === 'menu'); show('hud', s === 'play' || s === 'paused' || s === 'caught');
+  show('pause', s === 'paused'); show('report', s === 'over'); show('skip', s === 'cut');
+}
+function startRun() {
+  name = $('name').value.trim() || 'علی حاجیان';
+  store.set('k_name', name);
+  Sound.init(); Sound.stopMusic();
+  if (document.activeElement) document.activeElement.blur();
+  newGame(); cutCue = 0; setState('cut'); Sound.page();
+}
+function beginChase() {
+  newGame(); setState('play');
+  Sound.danger = Sound.turbo = false; Sound.startMusic();
+  say('t', 'مرشد رو ننوشتی؟! گند زدی که!');
+}
+function catchPlayer() {
+  G.dist = 0; setState('caught'); Sound.stopMusic(); Sound.crash(); G.shake = .6;
+  G.sb = null; say('t', 'گرفتمت! بیا دفتر!', 3);
+  G.parts.push({ x: PX, y: GY - 80, vx: 0, vy: 0, life: 1.3, boom: 'گرفتمت!' });
+}
+function gameOver() {
+  const m = Math.floor(G.meters), best = +(store.get('k_best') || 0);
+  $('rName').textContent = name;
+  $('rM').textContent = fa(m) + ' متر فرار';
+  $('rP').textContent = fa(G.pages) + ' صفحه از مرشد';
+  $('rS').textContent = fa(Math.min(20, G.pages * .25)) .replace('.', '٫') + ' از ۲۰';
+  $('rNew').textContent = m > best ? '🏆 رکورد جدید فرار! (هنوز هم ننوشتی)' : 'بهترین رکورد: ' + fa(best) + ' متر';
+  if (m > best) { store.set('k_best', m); $('best').textContent = fa(m); }
+  $('shareMsg').textContent = ''; show('shareBox', false);
+  setState('over'); Sound.lose(); setTimeout(() => Sound.stamp(), 750);
+}
+function pause(on) {
+  if (on && state === 'play') { setState('paused'); Sound.stopMusic(); }
+  else if (!on && state === 'paused') { Sound.init(); setState('play'); Sound.startMusic(); }
+}
+function share() {
+  const text = `🏃 ${name} از کلاس هشتم ۱ توانست ${fa(Math.floor(G.meters))} متر از آقای کشاورز فرار کند و ${fa(G.pages)} صفحه مرشد جمع کرد! 📄\nنمره انضباط: ۰.۲۵ 😂\n«عملیات فرار از آقای کشاورز» — ساخته علی حاجیان`;
+  const manual = () => { const b = $('shareBox'); b.value = text; show('shareBox', true); b.select(); $('shareMsg').textContent = 'متن را کپی کن و بفرست.'; };
+  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(text).then(() => $('shareMsg').textContent = '✅ کپی شد! بفرست تو گروه کلاس.', manual) : manual();
+  if (navigator.share) navigator.share({ text }).catch(e => { if (e.name !== 'AbortError') copy(); });
+  else copy();
+}
+
+/* ================= HUD ================= */
+let hudCache = '';
+function updateHud() {
+  const d = G, m = Math.floor(d.meters);
+  const chips = [];
+  if (d.turbo > 0) chips.push('🧃 توربو ' + fa(Math.ceil(d.turbo)));
+  if (d.shield) chips.push('📘 سپر فعال');
+  if (d.freeze > 0) chips.push('🔔 معلم خشک شد ' + fa(Math.ceil(d.freeze)));
+  if (d.slow > 0) chips.push('🐢 کُند شدی');
+  const key = [m, d.pages, Math.round(d.dist), chips.join()].join('|');
+  if (key === hudCache) return; hudCache = key;
+  $('sM').textContent = fa(m); $('sP').textContent = fa(d.pages);
+  $('fill').style.width = clamp(d.dist, 0, 100) + '%';
+  $('fill').style.background = d.dist < 30 ? '#ff4d4d' : d.dist < 55 ? '#ffd43b' : '#69db7c';
+  $('barTxt').textContent = 'فاصله از آقای کشاورز: ' + fa(Math.max(0, d.dist / 10).toFixed(1)).replace('.', '٫') + ' متر';
+  $('status').innerHTML = chips.map(c => `<div class="chip disp">${c}</div>`).join('');
+}
+
+/* ================= MENU ART ================= */
+const art = $('art').getContext('2d');
+function drawArt(t) {
+  art.setTransform(2, 0, 0, 2, 0, 0); art.clearRect(0, 0, 520, 150);
+  line(art, [[10, 140], [510, 140]], '#ffffffaa', 3);
+  const oldW = W; W = 520;
+  art.save(); art.translate(75 + Math.sin(t * 1.7) * 14, 140); art.scale(.68, .68); drawTeacher(art, 0, 0, t, { reach: true }); art.restore();
+  art.save(); art.translate(440 + Math.sin(t * 2.3) * 12, 140); art.scale(.9, .9); drawStudent(art, 0, 0, t); art.restore();
+  const n = Math.floor(t / 2.5);
+  if (n % 2) bubble(art, S_LINES[(n >> 1) % S_LINES.length], 390, 70, '#d0ebff', 15);
+  else bubble(art, T_LINES[(n >> 1) % T_LINES.length], 130, 62, '#fff3bf', 15);
+  for (let i = 0; i < 3; i++) {
+    const x = 225 + i * 30 + Math.sin(t * 3 + i) * 6, y = 108 + Math.sin(t * 4 + i * 2) * 14;
+    art.save(); art.translate(x, y); art.rotate(Math.sin(t * 2 + i)); rr(art, -9, -12, 18, 24, 2, '#fff', '#1c4f8a', 1.5); txt(art, '؟', 0, 0, 14, '#c92a2a'); art.restore();
+  }
+  W = oldW;
+}
+
+/* ================= MAIN LOOP ================= */
+let last = performance.now(), menuScroll = 0;
+function frame(now) {
+  const dt = Math.min(.033, Math.max(0, (now - last) / 1000)); last = now;
+  if (state !== 'paused') { clock += dt; stateT += dt; }
+  ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0);
+
+  if (state === 'menu') {
+    menuScroll += dt * 120; drawHall(ctx, menuScroll, clock); drawArt(clock);
+  } else if (state === 'cut') {
+    if (cutCue === 0 && stateT > .85) { cutCue = 1; Sound.crash(); }
+    if (cutCue === 1 && stateT > 1.25) { cutCue = 2; Sound.talk(true); Sound.alarm(); }
+    if (cutCue === 2 && stateT > 2.15) { cutCue = 3; Sound.talk(false); }
+    if (cutCue === 3 && stateT > 2.95) { cutCue = 4; Sound.talk(true); Sound.throwS(); }
+    if (cutCue === 4 && stateT > 3.8) { cutCue = 5; Sound.bell(); }
+    drawCut(ctx, Math.min(stateT, CUT_END));
+    if (stateT >= CUT_END) beginChase();
+  } else {
+    if (state === 'play') { update(dt); updateFx(dt); updateHud(); }
+    else if (state === 'caught') {
+      updateFx(dt); G.shake = Math.max(0, G.shake - dt);
+      G.y = Math.min(0, G.y + 500 * dt); G.air = G.y < 0; G.slide = 0; G.windup = 0; G.freeze = 0;
+      if (stateT > 1.6) gameOver();
+    }
+    renderGame(ctx);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= INPUT ================= */
+window.addEventListener('keydown', e => {
+  if (e.code === 'Escape' && (state === 'menu')) { show('how', false); show('sound', false); }
+  if (state === 'play' || state === 'paused' || state === 'cut' || state === 'caught') {
+    if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
+    if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) pause(state === 'play');
+    if (e.repeat) return;
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') jump();
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') { holdSlide = state === 'play'; slide(); }
+  }
+});
+window.addEventListener('keyup', e => { if (e.code === 'ArrowDown' || e.code === 'KeyS') holdSlide = false; });
+let slidePointer = null;
+function press(e, up) {
+  e.preventDefault(); Sound.init();
+  if (up) jump();
+  else if (state === 'play') { slidePointer = e.pointerId; holdSlide = true; slide(); }
+}
+cv.addEventListener('pointerdown', e => press(e, e.clientY < window.innerHeight / 2));
+$('bJump').addEventListener('pointerdown', e => press(e, true));
+$('bSlide').addEventListener('pointerdown', e => press(e, false));
+['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => { if (e.pointerId === slidePointer) { holdSlide = false; slidePointer = null; } }));
+window.addEventListener('contextmenu', e => { if (state === 'play') e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+
+$('bStart').onclick = startRun;
+$('bAgain').onclick = startRun;
+$('skip').onclick = beginChase;
+$('bEdit').onclick = () => setState('menu');
+$('bQuit').onclick = () => { Sound.stopMusic(); setState('menu'); };
+$('bResume').onclick = () => pause(false);
+$('bPause').onclick = () => pause(state === 'play');
+$('bMute').onclick = () => { Sound.muted = !Sound.muted; Sound.apply(); $('bMute').textContent = Sound.muted ? '🔇' : '🔊'; $('bMute').blur(); };
+$('bShare').onclick = share;
+$('bHow').onclick = () => show('how', true);
+$('bSound').onclick = () => { Sound.init(); Sound.muted = false; Sound.apply(); $('bMute').textContent = '🔊'; show('sound', true); };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { show('how', false); show('sound', false); });
+$('vM').value = Sound.vm; $('vS').value = Sound.vs;
+$('vM').oninput = e => { Sound.vm = +e.target.value; store.set('k_vm', Sound.vm); Sound.apply(); };
+$('vS').oninput = e => { Sound.vs = +e.target.value; store.set('k_vs', Sound.vs); Sound.apply(); };
+$('vS').onchange = () => Sound.page();
+$('test').onclick = () => Sound.bell();
+$('fS').onchange = e => upload(e.target, 'S');
+$('fT').onchange = e => upload(e.target, 'T');
+$('dS').onclick = () => { faceS = DEF_S; store.del('k_faceS'); previews(); };
+$('dT').onclick = () => { faceT = DEF_T; customT = false; store.del('k_faceT'); previews(); tryDefaultFile(); };
+
+$('name').value = store.get('k_name') || 'علی حاجیان';
+$('best').textContent = fa(+(store.get('k_best') || 0));
+newGame(); previews(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
